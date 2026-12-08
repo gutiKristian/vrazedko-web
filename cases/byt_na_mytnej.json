@@ -1,0 +1,132 @@
+{
+	"id": "byt_na_mytnej",
+	"title": "Byt na Mýtnej",
+	"subtitle": "A flat in Bratislava, 07:10. A neighbour called the police.",
+	"tools": [
+		{"id": "eye", "name": "Look", "unlocked": true},
+		{"id": "lens", "name": "UV lens", "unlocked": false},
+		{"id": "powder", "name": "Fingerprint powder", "unlocked": false}
+	],
+	"objects": {
+		"body": {"name": "The victim", "text": "Peter K., 41. Face down beside the table, a head wound."},
+		"chair": {"name": "Chair", "text": "Knocked over, lying on its back away from the table."},
+		"glasses": {"name": "Wine glasses", "text": "Two glasses, both used. One rim carries a print of red lipstick."},
+		"bottle": {"name": "Bottle", "text": "Frankovka, half empty. Nothing odd about it."},
+		"door": {"name": "Front door", "text": "Ajar. The lock works and shows no marks."},
+		"door_handle": {"name": "Door handle", "text": "A plain brass handle. It looks clean."},
+		"clock": {"name": "Wall clock", "text": "Stopped. The hands read 23:42."},
+		"lamp": {"name": "Floor lamp", "text": "Knocked over, the bulb shattered."},
+		"window": {"name": "Window", "text": "Wide open. Third floor, a sheer drop to the courtyard."},
+		"sofa": {"name": "Sofa", "text": "Cushions in place. Nobody sat here tonight."},
+		"floor": {"name": "Floor", "text": "Worn parquet. Nothing you can see with the naked eye."},
+		"table": {"name": "Table", "text": "Set for two at some point. A dark smear near the edge has been wiped."},
+		"phone": {"name": "Victim's phone", "text": "Face down on the floor.", "container": true},
+		"drawer": {"name": "Kitchen drawer", "text": "Half open.", "container": true},
+		"envelope": {"name": "Envelope", "text": "Torn open. Hand-addressed to Peter.", "container": true},
+		"letter": {"name": "Letter", "text": "\"Peter, I still have your key. We need to talk, properly this time. Friday, after nine. M.\""},
+		"receipt": {"name": "Receipt", "text": "Tesco, Friday 18:12: bread, coffee, two candles."},
+		"call_log": {"name": "Missed calls", "text": "Marta: 23:51, 00:14, 00:32. Three missed calls, none answered."},
+		"wallpaper": {"name": "Lock screen", "text": "A photo of a lake. 4% battery."}
+	},
+	"containers": {
+		"phone": {"title": "Phone", "items": ["call_log", "wallpaper"]},
+		"drawer": {"title": "Kitchen drawer", "items": ["envelope", "receipt"]},
+		"envelope": {"title": "Envelope", "items": ["letter"]}
+	},
+	"clues": [
+		{"id": "c_body", "target": "body", "tool": "eye", "text": "The victim lies face down by the table, a head wound."},
+		{"id": "c_chair", "target": "chair", "tool": "eye", "text": "A chair was knocked over away from the table."},
+		{"id": "c_glasses", "target": "glasses", "tool": "eye", "text": "Two used wine glasses, one with lipstick."},
+		{"id": "c_door", "target": "door", "tool": "eye", "text": "The door was unlocked, not forced."},
+		{"id": "c_clock", "target": "clock", "tool": "eye", "text": "The wall clock stopped at 23:42."},
+		{"id": "c_lamp", "target": "lamp", "tool": "eye", "text": "The floor lamp was knocked over."},
+		{"id": "c_window", "target": "window", "tool": "eye", "text": "The window was wide open.", "herring": true},
+		{"id": "c_calls", "target": "call_log", "tool": "eye", "text": "Marta called three times from 23:51; nobody answered."},
+		{"id": "c_letter", "target": "letter", "tool": "eye", "text": "\"M.\" still has a key to the flat and wanted to talk on Friday."},
+		{"id": "c_footprints", "target": "floor", "tool": "lens", "text": "UV: footprints lead from the table to the door, none to the window."},
+		{"id": "c_handle", "target": "door_handle", "tool": "lens", "text": "UV: the door handle was wiped clean."},
+		{"id": "c_blood", "target": "table", "tool": "lens", "text": "UV: blood on the table edge, wiped off."},
+		{"id": "c_erased", "target": "letter", "tool": "lens", "text": "UV: an erased line on the letter: \"Don't tell Juraj.\""},
+		{"id": "c_prints", "target": "glasses", "tool": "powder", "text": "Powder: a clear thumbprint on the lipstick glass."}
+	],
+	"claims": [
+		{
+			"id": "entry",
+			"question": "How did the visitor get into the flat?",
+			"statements": {
+				"window": "Climbed in through the window.",
+				"forced": "Forced the door.",
+				"key": "Was let in, or had a key."
+			},
+			"answer": "key",
+			"evidence": ["c_door", "c_letter", "c_glasses"],
+			"statement_rebuttals": {
+				"window": "Third floor, a sheer drop. Nobody climbs that with a bottle of wine.",
+				"forced": "The lock works and shows no marks. Nothing was forced."
+			},
+			"evidence_rebuttals": {
+				"c_window": "An open window only says someone opened it. It doesn't say who came through.",
+				"c_clock": "The clock tells you when, not how they got in.",
+				"_": "That doesn't show how they got in. What does the door tell you?"
+			},
+			"unlocks": "lens",
+			"reveal": "Whoever came was expected: two glasses, a door opened from inside, a key in someone's pocket. Forensics drop off a UV lens."
+		},
+		{
+			"id": "exit",
+			"question": "How did the visitor leave?",
+			"statements": {
+				"window": "Through the open window.",
+				"door": "Through the door, wiping the handle on the way out.",
+				"hid": "Hid in the flat until morning."
+			},
+			"answer": "door",
+			"evidence": ["c_footprints", "c_handle"],
+			"statement_rebuttals": {
+				"window": "The open window again. Is there anything on the floor that leads there?",
+				"hid": "The neighbour heard the door at night and found it ajar at seven."
+			},
+			"evidence_rebuttals": {
+				"c_window": "The window was open, but nothing leads to it. Look at the floor in another light.",
+				"_": "That doesn't show the way out. Try looking at the floor and the door with the lens."
+			},
+			"reveal": "The window was a red herring. The visitor walked to the door and wiped the handle: not panic, but care."
+		},
+		{
+			"id": "when",
+			"question": "When did it happen?",
+			"statements": {
+				"arrival": "Around 20:00, when the guest arrived.",
+				"night": "Shortly before 23:45.",
+				"morning": "After midnight."
+			},
+			"answer": "night",
+			"evidence": ["c_clock", "c_calls", "c_lamp"],
+			"statement_rebuttals": {
+				"arrival": "They drank a bottle of wine together first. That takes hours, not minutes.",
+				"morning": "From 23:51 Peter stopped answering his phone."
+			},
+			"evidence_rebuttals": {
+				"_": "That doesn't fix a time. Is there anything in the flat that stopped?"
+			},
+			"reveal": "The clock was knocked from its nail at 23:42. Eight minutes later Marta started calling."
+		}
+	],
+	"rewind": [
+		{"time": "07:10", "caption": "As found.",
+			"actors": {"victim": {"pose": "lie", "pos": [-0.7, 1.15], "rot": 25}},
+			"props": {"clock": "23:42", "door": 28, "chair": "fallen", "lamp": "fallen", "blood": true}},
+		{"time": "23:45", "caption": "The visitor wipes the handle and leaves.",
+			"actors": {"victim": {"pose": "lie", "pos": [-0.7, 1.15], "rot": 25},
+				"visitor": {"pose": "stand", "pos": [1.35, -1.6], "rot": 180}},
+			"props": {"clock": "23:42", "door": 40, "chair": "fallen", "lamp": "fallen", "blood": true}},
+		{"time": "23:42", "caption": "The struggle. The lamp goes over, then the clock.",
+			"actors": {"victim": {"pose": "stand", "pos": [-0.75, 0.7], "rot": 70},
+				"visitor": {"pose": "stand", "pos": [0.15, 0.95], "rot": -110}},
+			"props": {"door": 0, "chair": "fallen", "lamp": "fallen", "blood": false}},
+		{"time": "20:00", "caption": "A guest he expected. Wine for two.",
+			"actors": {"victim": {"pose": "sit", "pos": [-0.6, 0.2], "rot": 90},
+				"visitor": {"pose": "sit", "pos": [1.0, 0.2], "rot": -90}},
+			"props": {"door": 0, "chair": "up", "lamp": "up", "blood": false}}
+	]
+}

@@ -1,220 +1,85 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Vražedko</title>
-		<style>
-html, body, #canvas {
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+	<meta name="theme-color" content="#08080a">
+	<meta name="robots" content="noindex">
+	<link rel="icon" href="data:,">
+	<title>Vražedko: Byt na Mýtnej (three.js)</title>
+  <script type="module" crossorigin src="./assets/index-B8gOs5L0.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Ban2IXWd.css">
+</head>
+<body>
+	<!-- The portrait screen: the 3D scene fills it, the interface lies over it. 1em = one design
+	     pixel of the 720 px wide layout the Godot build uses, so sizes can be read across. -->
+	<div id="app">
+		<canvas id="scene"></canvas>
 
-body {
-	color: white;
-	background-color: black;
-	overflow: hidden;
-	touch-action: none;
-}
+		<header id="top">
+			<div id="title"></div>
+			<div id="counter-box"><div id="counter"></div><div id="locked"></div></div>
+		</header>
 
-#canvas {
-	display: block;
-}
+		<div id="toast"></div>
+		<div id="stats" hidden></div>
 
-#canvas:focus {
-	outline: none;
-}
-
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: #242424;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-}
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
-}
-		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-
-	</head>
-	<body>
-		<canvas id="canvas">
-			Your browser does not support the canvas tag.
-		</canvas>
-
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
-
-		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
+		<div id="rewind" hidden>
+			<div id="rewind-time"></div>
+			<div id="rewind-caption"></div>
 		</div>
 
-		<script src="index.js"></script>
-		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1729936,"index.wasm":1508095},"focusCanvas":true,"gdextensionLibs":["libvrazedko.web.template_release.wasm32.nothreads.wasm"],"godotPoolSize":4};
-const GODOT_THREADS_ENABLED = false;
-const engine = new Engine(GODOT_CONFIG);
+		<nav id="camera-bar">
+			<button id="cam-left" aria-label="Turn left">◀</button>
+			<button id="cam-top">Top</button>
+			<button id="cam-right" aria-label="Turn right">▶</button>
+			<button id="back" hidden>◀ Back to the room</button>
+			<button id="fx" title="Switch the lighting effects">FX</button>
+		</nav>
 
-(function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
+		<section id="card" class="panel" hidden>
+			<h2 id="card-title"></h2>
+			<p id="card-text"></p>
+			<ul id="card-clues"></ul>
+			<div class="row end"><button id="card-close">Close</button></div>
+		</section>
 
-	let initializing = true;
-	let statusMode = '';
+		<section id="claim" class="panel" hidden>
+			<div id="claim-progress" class="muted"></div>
+			<h2 id="claim-question"></h2>
+			<div id="claim-statements"></div>
+			<div id="claim-hint" class="muted"></div>
+			<p id="claim-result"></p>
+			<div class="row end">
+				<button id="claim-cancel">Not yet</button>
+				<button id="claim-submit">Make the claim</button>
+				<button id="claim-continue" hidden>Continue</button>
+			</div>
+		</section>
 
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
-	}
+		<section id="bottom">
+			<div id="tools" class="row">
+				<button data-tool="eye">Look</button>
+				<button data-tool="lens">UV lens</button>
+				<button data-tool="powder">Powder</button>
+			</div>
+			<div class="row between">
+				<h3>Notebook</h3>
+				<button id="reconstruct">Reconstruct…</button>
+			</div>
+			<div id="notebook"><p id="notebook-empty" class="muted">Nothing yet. Tap what catches your eye. Drag to look around.</p></div>
+		</section>
 
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
+		<section id="end" class="panel" hidden>
+			<h2>Case reconstructed</h2>
+			<p>Peter let his visitor in, drank with them, and died in a struggle at 23:42. The visitor wiped the handle and walked out of the door. The open window was nothing.</p>
+			<div class="row">
+				<button id="end-forward">Play the night forward</button>
+				<button id="end-restart">Start over</button>
+			</div>
+		</section>
 
-	function displayFailureNotice(err) {
-		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
-	}
-
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
-
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
-	}
-}());
-		</script>
-	</body>
+		<div id="loading">Loading the flat…</div>
+	</div>
+</body>
 </html>
-
