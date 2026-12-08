@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+	<meta name="theme-color" content="#08080a">
+	<meta name="robots" content="noindex">
+	<link rel="icon" href="data:,">
+	<title>Vražedko: Byt na Mýtnej (three.js)</title>
+  <script type="module" crossorigin src="./assets/index-B8gOs5L0.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Ban2IXWd.css">
+</head>
+<body>
+	<!-- The portrait screen: the 3D scene fills it, the interface lies over it. 1em = one design
+	     pixel of the 720 px wide layout the Godot build uses, so sizes can be read across. -->
+	<div id="app">
+		<canvas id="scene"></canvas>
+
+		<header id="top">
+			<div id="title"></div>
+			<div id="counter-box"><div id="counter"></div><div id="locked"></div></div>
+		</header>
+
+		<div id="toast"></div>
+		<div id="stats" hidden></div>
+
+		<div id="rewind" hidden>
+			<div id="rewind-time"></div>
+			<div id="rewind-caption"></div>
+		</div>
+
+		<nav id="camera-bar">
+			<button id="cam-left" aria-label="Turn left">◀</button>
+			<button id="cam-top">Top</button>
+			<button id="cam-right" aria-label="Turn right">▶</button>
+			<button id="back" hidden>◀ Back to the room</button>
+			<button id="fx" title="Switch the lighting effects">FX</button>
+		</nav>
+
+		<section id="card" class="panel" hidden>
+			<h2 id="card-title"></h2>
+			<p id="card-text"></p>
+			<ul id="card-clues"></ul>
+			<div class="row end"><button id="card-close">Close</button></div>
+		</section>
+
+		<section id="claim" class="panel" hidden>
+			<div id="claim-progress" class="muted"></div>
+			<h2 id="claim-question"></h2>
+			<div id="claim-statements"></div>
+			<div id="claim-hint" class="muted"></div>
+			<p id="claim-result"></p>
+			<div class="row end">
+				<button id="claim-cancel">Not yet</button>
+				<button id="claim-submit">Make the claim</button>
+				<button id="claim-continue" hidden>Continue</button>
+			</div>
+		</section>
+
+		<section id="bottom">
+			<div id="tools" class="row">
+				<button data-tool="eye">Look</button>
+				<button data-tool="lens">UV lens</button>
+				<button data-tool="powder">Powder</button>
+			</div>
+			<div class="row between">
+				<h3>Notebook</h3>
+				<button id="reconstruct">Reconstruct…</button>
+			</div>
+			<div id="notebook"><p id="notebook-empty" class="muted">Nothing yet. Tap what catches your eye. Drag to look around.</p></div>
+		</section>
+
+		<section id="end" class="panel" hidden>
+			<h2>Case reconstructed</h2>
+			<p>Peter let his visitor in, drank with them, and died in a struggle at 23:42. The visitor wiped the handle and walked out of the door. The open window was nothing.</p>
+			<div class="row">
+				<button id="end-forward">Play the night forward</button>
+				<button id="end-restart">Start over</button>
+			</div>
+		</section>
+
+		<div id="loading">Loading the flat…</div>
+	</div>
+</body>
+</html>

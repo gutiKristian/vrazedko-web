@@ -1,6 +1,6 @@
 # Vražedko (web build)
 
-Playable web build of the Vražedko prototype. Built files only; the source is private.
+Playable web builds of the Vražedko prototype. Built files only; the source is private.
 
-- `/` is the three.js build.
-- `/godot/` is the earlier Godot build, kept for comparison.
+- `/` is the Godot build.
+- `/three/` is the three.js build.
